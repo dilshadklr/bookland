@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>👥 BookLand - Users Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase SDK -->
+  <script type="module" src="firebase-config.js"></script>
+</head>
+
+<body class="gradient-bg">
+  <div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>👥 Registered Users</h2>
+      <a href="admin_overview.html" class="btn btn-secondary">⬅ Back to Dashboard</a>
+    </div>
+
+    <!-- 🔍 Search Bar -->
+    <form id="searchForm" class="d-flex justify-content-center mb-4">
+      <div class="search-container">
+        <input type="text" id="searchQuery" class="form-control" placeholder="Search by username or email">
+        <button type="submit">🔍</button>
+      </div>
+    </form>
+
+    <!-- 📋 Users Table -->
+    <table class="table table-bordered table-striped shadow-sm">
+      <thead class="table-dark text-center">
+        <tr>
+          <th>ID</th>
+          <th>👤 Username</th>
+          <th>📧 Email</th>
+          <th>🔒 Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="usersTable" class="text-center">
+        <!-- Users will be loaded here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { getUsers, deleteUser } from './users.js';
+
+    async function loadUsers(searchQuery = "") {
+      const users = await getUsers(searchQuery);
+      const tableBody = document.getElementById('usersTable');
+      tableBody.innerHTML = '';
+
+      if (users.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No users found.</td></tr>';
+        return;
+      }
+
+      users.forEach((user, index) => {
+        const row = `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${user.username}</td>
+            <td>${user.email}</td>
+            <td>${user.role || 'user'}</td>
+            <td>
+              <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')">🗑 Delete</button>
+            </td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    // Load all users on page load
+    loadUsers();
+
+    // Handle search
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const query = document.getElementById('searchQuery').value;
+      loadUsers(query);
+    });
+
+    // Make deleteUser available globally
+    window.deleteUser = deleteUser;
+  </script>
+
+  <style>
+    .search-container {
+      position: relative;
+      width: 50%;
+    }
+
+    .search-container input {
+      padding-right: 40px;
+    }
+
+    .search-container button {
+      position: absolute;
+      right: 5px;
+      top: 5px;
+      bottom: 5px;
+      border: none;
+      background: transparent;
+      color: #0d6efd;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .search-container button:hover {
+      color: #084298;
+    }
+  </style>
+</body>
+</html>

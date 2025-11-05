@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📚 BookLand - User Library</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase SDK -->
+  <script type="module" src="firebase-config.js"></script>
+</head>
+<body class="gradient-bg">
+
+<div class="container mt-5">
+  <div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold">📚 Welcome to <span class="text-primary">BookLand</span></h2>
+      <button id="logoutBtn" class="btn btn-danger">Logout</button>
+    </div>
+
+    <!-- 🔍 Search Form -->
+    <form id="searchForm" class="mb-3">
+      <div class="input-group">
+        <input type="text" id="searchQuery" class="form-control" placeholder="🔍 Search by title or author">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+    </form>
+
+    <!-- 📋 Book Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-striped align-middle">
+        <thead class="table-dark text-center">
+          <tr>
+            <th>ID</th>
+            <th>📖 Title</th>
+            <th>✍️ Author</th>
+            <th>📅 Year</th>
+            <th>🔢 ISBN</th>
+          </tr>
+        </thead>
+        <tbody id="booksTable" class="text-center">
+          <!-- Books will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { getBooks } from './books.js';
+  import { logout, checkAuthState } from './auth.js';
+
+  // Check authentication on page load
+  checkAuthState((user) => {
+    if (!user) {
+      alert("You must be logged in to access this page.");
+      window.location.href = "login.html";
+    }
+  });
+
+  async function loadBooks(searchQuery = "") {
+    const books = await getBooks(searchQuery);
+    const tableBody = document.getElementById('booksTable');
+    tableBody.innerHTML = '';
+
+    if (books.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No books found.</td></tr>';
+      return;
+    }
+
+    books.forEach((book, index) => {
+      const row = `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${book.title}</td>
+          <td>${book.author}</td>
+          <td>${book.publication_year}</td>
+          <td>${book.isbn}</td>
+        </tr>
+      `;
+      tableBody.innerHTML += row;
+    });
+  }
+
+  // Load all books on page load
+  loadBooks();
+
+  // Handle search
+  document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const query = document.getElementById('searchQuery').value;
+    loadBooks(query);
+  });
+
+  // Handle logout
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    logout();
+  });
+</script>
+
+</body>
+</html>

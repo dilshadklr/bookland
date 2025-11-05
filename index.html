@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📚 BookLand - Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase SDK -->
+  <script type="module" src="firebase-config.js"></script>
+</head>
+<body class="gradient-bg">
+
+  <div class="card-container text-center">
+    <h1>📚 Welcome to <span class="text-warning">BookLand</span></h1>
+    <p>Choose your portal to continue</p>
+
+    <div class="d-flex justify-content-center gap-4 mt-4">
+      <!-- 👤 User Card -->
+      <div>
+        <div class="icon">👤</div>
+        <a href="login.html" class="btn role-btn user-btn">User Login</a>
+      </div>
+
+      <!-- 🧑‍💼 Admin Card -->
+      <div>
+        <div class="icon">🧑‍💼</div>
+        <a href="adminlogin.html" class="btn role-btn admin-btn">Admin Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { checkAuthState } from './auth.js';
+
+    checkAuthState((user) => {
+      if (user) {
+        // If already logged in, redirect based on role
+        // For simplicity, redirect to userhome, but in real app check role
+        window.location.href = "userhome.html";
+      }
+    });
+  </script>
+
+</body>
+</html>
